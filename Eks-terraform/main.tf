@@ -38,6 +38,18 @@ data "aws_subnets" "public" {
   }
 }
 
+data "aws_subnets" "eks_control_plane" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+
+  filter {
+    name   = "availability-zone"
+    values = ["us-east-1a", "us-east-1b", "us-east-1c", "us-east-1d", "us-east-1f"]
+  }
+}
+
 # ---------------------------------------------------------------------------
 # EKS Cluster
 # ---------------------------------------------------------------------------
@@ -51,7 +63,7 @@ resource "aws_eks_cluster" "example" {
   version = "1.36"
 
   vpc_config {
-    subnet_ids              = data.aws_subnets.public.ids
+    subnet_ids              = data.aws_subnets.eks_control_plane.ids
     endpoint_private_access = false
     endpoint_public_access  = true
   }
@@ -113,7 +125,7 @@ resource "aws_eks_node_group" "example" {
   scaling_config {
     desired_size = 2
     max_size     = 4
-    min_size     = 2
+    min_size     = 1
   }
 
   update_config {
