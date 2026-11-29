@@ -16,6 +16,6 @@ spec:
 
             backend:
               service:
-                name: my-service
+                name: app-service
                 port:
                   number: 80
